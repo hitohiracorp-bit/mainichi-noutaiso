@@ -30,7 +30,7 @@ async function cloudInit(){
     const seen = new Set();
     for (const d of snap.docs) {
       const v = d.data() || {};
-      if (d.id === 'prof') { if ((+v.upd || 0) > (D.upd || 0)) { D.lv = {...(v.lv || {})}; D.upd = +v.upd; } continue; }
+      if (d.id === 'prof') { if ((+v.upd || 0) > (D.upd || 0)) { adoptProf(v); D.upd = +v.upd; } continue; }
       if (!d.id.startsWith('m-')) continue;
       const days = v.days || {};
       for (const k of Object.keys(days)) {
@@ -55,9 +55,17 @@ async function pushMonth(mk){
 }
 async function pushProf(){
   if (!CLOUD) return;
-  try { await CLOUD.db.collection('data/users/' + CLOUD.uid).doc('prof').set({lv: D.lv, upd: D.upd}); } catch(e) {}
+  try { await CLOUD.db.collection('data/users/' + CLOUD.uid).doc('prof').set({lv: D.lv, upd: D.upd, name: D.name || '', seen: D.seen || 0, items: D.items || [], hold: D.hold || ''}); } catch(e) {}
 }
 let onCloud = null;
+// 別の端末・引っ越しから来たレベルとフクロウの情報を取りこむ（中身は信用しない）
+function adoptProf(v){
+  if (v.lv && typeof v.lv === 'object') { D.lv = {}; for (const id in v.lv) if (/^[a-z]+$/.test(id)) D.lv[id] = Math.max(1, Math.min(10, +v.lv[id] || 1)); }
+  if (typeof v.name === 'string' && v.name.trim()) D.name = v.name.trim().slice(0, 8);
+  if (Number.isFinite(+v.seen)) D.seen = Math.max(D.seen || 0, Math.max(0, Math.min(7, +v.seen)));
+  if (Array.isArray(v.items)) D.items = [...new Set((D.items || []).concat(v.items.filter(x => typeof x === 'string' && /^[a-z]+$/.test(x))))];
+  if (typeof v.hold === 'string' && /^[a-z]+$/.test(v.hold)) D.hold = v.hold;
+}
 
 /* ---------- 連続日数・称号 ---------- */
 function streak(){
@@ -109,6 +117,7 @@ function home(){
     <div class="top"><span class="stamp">たぶん大丈夫</span><span class="date">${+k.slice(5,7)}月${+k.slice(8)}日（${W7[new Date().getDay()]}）</span></div>
     <h1 class="ht">まいにち<br>脳たいそう</h1>
     <p class="sub">1日5分。3つのミニゲームと買い物メモ。</p>
+    ${petCard()}
     <div class="streak"><div><span class="n">${st}</span>日連続</div><div class="rk">${rankOf(st)}${nr ? `<small>あと${nr[0] - st}日で「${nr[1]}」</small>` : ''}</div></div>
     <div class="week">${week.map(d => { const r = D.days[d]; const w = W7[new Date(+d.slice(0,4), +d.slice(5,7)-1, +d.slice(8)).getDay()];
       return `<div class="wd ${d === k ? 'today' : ''}"><span>${w}</span><i class="${r ? 'han s' + Math.min(3, Math.floor((+r.stars||0) / 4)) : ''}">${r ? '済' : ''}</i></div>`; }).join('')}</div>
@@ -128,13 +137,16 @@ function home(){
     <p class="fine">※医療的な判定はしません。脳トレだけで認知症を防げるという確かな証拠は、まだありません。${CLOUD ? '記録は、あなただけが見られる場所に保存しています。' : '記録はこの端末に保存しています。機種変更のときは「記録を見る」から引っ越しできます。'}</p>
   </div>`;
   window.scrollTo(0,0);
+  bindPet(home);
   wait('[data-v]').then(v => ({go: day, rec: () => records(), test: testTitle, prev: prevention})[v]());
+  checkGrow().then(c => { if (c && app.querySelector('.home')) home(); });
 }
 
 /* ---------- 1日の流れ ---------- */
 async function day(){
   onCloud = null;
   const k = today(), menu = menuOf(k), res = {};
+  const xp0 = xpTotal();
   const memoLv = lvOf('memo');
   const list = await memoShow(memoLv);
   for (let i = 0; i < menu.length; i++) {
@@ -163,13 +175,13 @@ async function day(){
   if (first || stars > (+prev.stars || 0)) D.days[k] = {stars, g: res};
   saveLocal();
   pushMonth(k.slice(0, 7)).then(pushProf);
-  dayResult(stars, res, first);
+  dayResult(stars, res, first, xp0);
 }
 
 const WEATHER = [
   [11,'快晴（ただし午後から慢心に注意）'],[8,'晴れ ときどき うっかり'],[5,'くもり（洗濯物は部屋干し推奨）'],[0,'霧（今日は早めに寝ましょう）']
 ];
-function dayResult(stars, res, first){
+function dayResult(stars, res, first, xp0){
   const k = today(), st = streak(), tip = tipOf(k);
   const w = WEATHER.find(x => stars >= x[0])[1];
   const names = {memo:'買い物メモ'}; for (const id in GAMES) names[id] = GAMES[id].name;
@@ -178,6 +190,11 @@ function dayResult(stars, res, first){
     <div class="hd"><span class="no">結果</span><span class="tt">今日の脳たいそう</span><span class="pt">${+k.slice(5,7)}/${+k.slice(8)}</span></div>
     <div class="hanko-wrap"><div class="hanko big s${Math.min(3, Math.floor(stars / 4))}">${first ? '済' : '再'}</div></div>
     <div class="score2">★ ${stars}<small> / 12</small></div>
+    ${(() => { const xp1 = xpTotal(), p0 = xpProgress(xp0), p1 = xpProgress(xp1), gain = xp1 - xp0;
+      return `<div class="xpres"><div class="petimg sm">${owlSVG(p0.s, {mood: 'happy', crack: p0.s === 0 ? Math.floor(p0.pct / 34) : 0})}</div>
+        <div class="xpr"><b>${gain > 0 ? `+${gain} けいけんち` : 'けいけんちは1日1回'}</b>
+        <div class="xpbar"><i id="xpf" style="width:${p0.pct}%" data-to="${p1.s > p0.s ? 100 : p1.pct}"></i></div>
+        <small>${p1.s > p0.s ? '……なにか起きそうです' : p1.next ? `あと${p1.left}で「${p1.next}」` : ''}</small></div></div>`; })()}
     <div class="lines">今日の脳の天気：<b>${w}</b><br>連続：<b>${st}日</b>（${rankOf(st)}）${rk && first && st > 0 ? '<br><b>称号を手に入れました！</b>' : ''}</div>
     ${Object.keys(res).map(id => `<div class="dom"><div class="lb"><span>${names[id]}</span><span>${'★'.repeat(res[id].stars)}${'☆'.repeat(3 - res[id].stars)}</span></div></div>`).join('')}
     <div class="tip"><b>今日のひとこと（${tip[0]}）</b><br>${tip[1]}</div>
@@ -185,6 +202,8 @@ function dayResult(stars, res, first){
     <button class="btn" data-v="home">ホームへ</button>
   </div>`;
   window.scrollTo(0,0);
+  setTimeout(() => { const f = document.getElementById('xpf'); if (f) f.style.width = f.dataset.to + '%'; }, 300);
+  setTimeout(() => { if (app.querySelector('.xpres')) checkGrow(); }, 1500);
   wait('[data-v]').then(home);
 }
 
@@ -201,6 +220,8 @@ function records(ym){
   const best = {}; for (const r of Object.values(D.days)) for (const [id, g] of Object.entries(r.g || {})) best[id] = Math.max(best[id] || 0, +g.score || 0);
   app.innerHTML = `<div class="sheet">
     <div class="hd"><span class="no">記録</span><span class="tt">ハンコ帳</span><span class="pt">${Object.keys(D.days).length}日</span></div>
+    ${petBook()}
+    <h2>ハンコ帳</h2>
     <div class="calnav"><button class="opt" data-m="${prevYm}">‹</button><b>${y}年${m}月</b><button class="opt" data-m="${nextYm}">›</button></div>
     <div class="cal">${W7.split('').map(w => `<span class="cw">${w}</span>`).join('')}${cells.map(d => { if (!d) return '<span></span>'; const r = D.days[d];
       return `<span class="cd2 ${d === k ? 'today' : ''}">${+d.slice(8)}${r ? `<i class="han s${Math.min(3, Math.floor((+r.stars||0) / 4))}">済</i>` : ''}</span>`; }).join('')}</div>
@@ -219,6 +240,7 @@ function records(ym){
   </div>`;
   window.scrollTo(0,0);
   app.querySelectorAll('[data-m]').forEach(b => b.onclick = () => records(b.dataset.m));
+  bindBook(() => records(ym));
   const msg = t => document.getElementById('mvMsg').textContent = t;
   document.getElementById('mvCopy').onclick = async () => {
     const code = 'NOUTAISO1:' + btoa(unescape(encodeURIComponent(JSON.stringify(D))));
@@ -235,7 +257,7 @@ function records(ym){
       const r = v.days[k], st = Math.max(0, Math.min(12, +r.stars || 0));
       if (!D.days[k] || st > (+D.days[k].stars || 0)) { D.days[k] = {stars: st, g: r.g && typeof r.g === 'object' ? r.g : {}}; n++; }
     }
-    if ((+v.upd || 0) > (D.upd || 0) && v.lv && typeof v.lv === 'object') { D.lv = {}; for (const id in v.lv) D.lv[id] = Math.max(1, Math.min(10, +v.lv[id] || 1)); D.upd = +v.upd; }
+    if ((+v.upd || 0) > (D.upd || 0)) { adoptProf(v); D.upd = +v.upd; }
     saveLocal();
     const months = new Set(Object.keys(D.days).map(k => k.slice(0, 7)));
     (async () => { for (const mk of months) await pushMonth(mk); await pushProf(); })();
