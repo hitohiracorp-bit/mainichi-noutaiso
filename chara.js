@@ -94,8 +94,8 @@ function owlSVG(stage, o = {}){
     let hat = '';
     if (stage >= 7) hat = `<g transform="translate(100 50)"><polygon points="-26,8 -26,-12 -13,0 0,-18 13,0 26,-12 26,8" fill="#e0b84a" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><circle cy="-2" r="3.5" fill="#d2352b"/></g>`;
     else if (stage === 6) hat = `<g transform="translate(100 56)"><rect x="-22" y="-6" width="44" height="14" fill="${INK}"/><polygon points="-40,-8 0,-22 40,-8 0,6" fill="${INK}"/><path d="M30 -10 v18" stroke="#e0a800" stroke-width="3"/><circle cx="30" cy="10" r="3.5" fill="#e0a800"/></g>`;
-    else if (stage >= 2 && unlocked().includes('iro')) hat = `<g transform="translate(106 62) rotate(-12)"><ellipse rx="32" ry="11" fill="#d2352b" stroke="${INK}" stroke-width="2.5"/><circle cy="-11" r="4" fill="#d2352b" stroke="${INK}" stroke-width="2"/></g>`;
-    const h = stage >= 2 ? holding() : null;
+    else if (!o.plain && stage >= 2 && unlocked().includes('iro')) hat = `<g transform="translate(106 62) rotate(-12)"><ellipse rx="32" ry="11" fill="#d2352b" stroke="${INK}" stroke-width="2.5"/><circle cy="-11" r="4" fill="#d2352b" stroke="${INK}" stroke-width="2"/></g>`;
+    const h = !o.plain && stage >= 2 ? holding() : null;
     const held = h ? `<g transform="translate(156 148) rotate(-8)">${ITEM_SVG[h]}</g>` : '';
     body = `<g transform="translate(100 190) scale(${sc}) translate(-100 -190)">
       ${tufts}
@@ -111,7 +111,7 @@ function owlSVG(stage, o = {}){
     </g>`;
   }
   const zz = mood === 'sleep' && stage > 0 ? `<g class="zz" fill="${INK}" font-weight="900" font-family="sans-serif"><text x="148" y="62" font-size="22">Z</text><text x="166" y="42" font-size="16">z</text></g>` : '';
-  return `<svg viewBox="0 0 200 200" class="owl-svg" role="img" aria-label="${STAGES[stage].name}"><ellipse cx="100" cy="193" rx="48" ry="6" fill="#0002"/><g class="bd">${body}</g>${zz}</svg>`;
+  return `<svg viewBox="0 0 200 200" class="owl-svg" ${o.plain ? 'aria-hidden="true"' : `role="img" aria-label="${STAGES[stage].name}"`}><ellipse cx="100" cy="193" rx="48" ry="6" fill="#0002"/><g class="bd">${body}</g>${zz}</svg>`;
 }
 
 /* ---------- ホームのカード ---------- */
@@ -122,21 +122,22 @@ function petMood(){
   if (Object.keys(D.days).length && !D.days[addDays(k, -1)]) return 'sleep';
   return 'normal';
 }
-function petCard(){
+function petCard(o = {}){
   const xp = xpTotal(), p = xpProgress(xp), mood = petMood();
   const crack = p.s === 0 ? Math.floor(p.pct / 34) : 0;
   const line = mood === 'sleep' && p.s > 0 ? 'Zzz……（待ちくたびれて寝ています。今日やると起きます）'
     : mood === 'happy' ? (p.s === 0 ? '……（たまごが、ほんのり温かい）' : 'ホー！（今日の脳たいそう、見てました）')
     : STAGES[p.s].line;
   return `<div class="pet">
-    <button class="petimg" id="petTap" aria-label="${petName() ? 'なでる' : ''}">${owlSVG(p.s, {mood, crack})}</button>
+    <button class="petimg" id="petTap" aria-label="なでる">${owlSVG(p.s, {mood, crack})}</button>
     <div class="petinfo">
-      <div class="pn"><b id="petName"></b><button class="mini" id="petRen">名前</button></div>
+      <div class="pn"><b id="petName"></b><button class="icbtn" id="petRen" aria-label="名前を変える" title="名前を変える"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button></div>
       <div class="ps">${STAGES[p.s].name}</div>
       <div class="xpbar"><i style="width:${p.pct}%"></i></div>
       <small class="xpl">${p.next ? `あと${p.left}けいけんちで「${p.next}」` : 'これ以上は育ちません（たぶん）'}</small>
     </div>
     <div class="pbub" id="petBub">${line}</div>
+    ${o.streak || ''}
   </div>`;
 }
 function bindPet(onDone){

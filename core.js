@@ -31,7 +31,7 @@ let S;
 function newRun(){ S = {sc:{}, t0:Date.now(), words:[], seen:[], rest:[]}; }
 
 /* ---------- 画面の部品 ---------- */
-function sensei(text){ return `<div class="sensei"><div class="owl" aria-hidden="true">🦉</div><div class="bubble">${text}</div></div>`; }
+function sensei(text){ return `<div class="sensei"><div class="owl" aria-hidden="true">${typeof owlSVG === 'function' ? owlSVG(5, {plain: true}) : ''}</div><div class="bubble">${text}</div></div>`; }
 function frame(no, title, body, pt=''){
   app.innerHTML = `<div class="sheet"><div class="hd"><span class="no">${no}</span><span class="tt">${title}</span><span class="pt">${pt}</span></div>${body}</div>`;
   window.scrollTo(0,0);

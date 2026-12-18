@@ -106,6 +106,14 @@ const TIPS = [
 ];
 const tipOf = k => TIPS[dayNum(k) % TIPS.length];
 
+/* ---------- 線のアイコン（同じ太さ・同じ大きさでそろえる） ---------- */
+const ic = d => `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICON = {
+  rec:  ic('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="12" cy="15.5" r="2.5"/>'),
+  test: ic('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM8.5 12l2 2 4-4M8.5 17.5h7"/>'),
+  prev: ic('<path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z"/><path d="M12 6v13.5"/>')
+};
+
 /* ---------- ホーム ---------- */
 function home(){
   onCloud = () => { if (app.querySelector('.home')) home(); };
@@ -113,28 +121,35 @@ function home(){
   const played = Object.keys(D.days).length;
   const nr = nextRank(st);
   const week = Array.from({length:7}, (_, i) => addDays(k, i - 6));
+  const first = !played;
   app.innerHTML = `<div class="sheet home">
-    <div class="top"><span class="stamp">たぶん大丈夫</span><span class="date">${+k.slice(5,7)}月${+k.slice(8)}日（${W7[new Date().getDay()]}）</span></div>
-    <h1 class="ht">まいにち<br>脳たいそう</h1>
-    <p class="sub">1日5分。3つのミニゲームと買い物メモ。</p>
-    ${petCard()}
-    <div class="streak"><div><span class="n">${st}</span>日連続</div><div class="rk">${rankOf(st)}${nr ? `<small>あと${nr[0] - st}日で「${nr[1]}」</small>` : ''}</div></div>
-    <div class="week">${week.map(d => { const r = D.days[d]; const w = W7[new Date(+d.slice(0,4), +d.slice(5,7)-1, +d.slice(8)).getDay()];
-      return `<div class="wd ${d === k ? 'today' : ''}"><span>${w}</span><i class="${r ? 'han s' + Math.min(3, Math.floor((+r.stars||0) / 4)) : ''}">${r ? '済' : ''}</i></div>`; }).join('')}</div>
-    <h2>今日のメニュー</h2>
-    <ol class="menu">
-      <li><b>買い物メモ</b><span>覚える・Lv${lvOf('memo')}</span></li>
-      ${menu.map(id => `<li><b>${GAMES[id].name}</b><span>${GAMES[id].area}・Lv${lvOf(id)}${rec && rec.g && rec.g[id] ? '・★' + rec.g[id].stars : ''}</span></li>`).join('')}
-      <li><b>お店で思い出す</b><span>記憶</span></li>
-    </ol>
-    ${rec ? `<div class="done">今日はクリアしました（★${rec.stars}/12）</div>
-      <button class="btn big" data-v="go">もう一度やる</button><p class="hint">もう一度やっても、ハンコは1日1つ。★は良いほうが残ります。</p>`
-      : `<button class="btn big" data-v="go">今日の脳たいそうを始める</button>`}
-    <div class="tip"><b>今日のひとこと（${tip[0]}）</b><br>${tip[1]}</div>
-    <button class="btn ghost" data-v="rec">記録を見る${played ? `（${played}日分）` : ''}</button>
-    <button class="btn ghost" data-v="test">月に1度の「たぶん大丈夫テスト」</button>
-    <button class="btn ghost" data-v="prev">認知症予防の、まじめな話</button>
-    <p class="fine">※医療的な判定はしません。脳トレだけで認知症を防げるという確かな証拠は、まだありません。${CLOUD ? '記録は、あなただけが見られる場所に保存しています。' : '記録はこの端末に保存しています。機種変更のときは「記録を見る」から引っ越しできます。'}</p>
+    <header class="top"><span class="stamp">たぶん大丈夫</span><span class="date">${+k.slice(5,7)}月${+k.slice(8)}日（${W7[new Date().getDay()]}）</span></header>
+    <h1 class="ht">まいにち脳たいそう</h1>
+    <div class="hgrid">
+      <section class="hcol">
+        ${petCard({streak: `<div class="streak"><span class="sn"><span class="n">${st}</span><span class="u">日連続</span></span><span class="rk">${rankOf(st)}${nr ? `<small>あと${nr[0] - st}日で「${nr[1]}」</small>` : ''}</span></div>`})}
+        <div class="week" aria-label="この1週間">${week.map(d => { const r = D.days[d]; const w = W7[new Date(+d.slice(0,4), +d.slice(5,7)-1, +d.slice(8)).getDay()];
+          return `<div class="wd ${d === k ? 'today' : ''}"><span>${w}</span><i class="${r ? 'han s' + Math.min(3, Math.floor((+r.stars||0) / 4)) : ''}">${r ? '済' : ''}</i></div>`; }).join('')}</div>
+      </section>
+      <section class="hcol">
+        <h2>今日のメニュー<small>約5分</small></h2>
+        ${first ? '<p class="lead">はじめての方へ：買い物メモを覚えてから、3つのミニゲームで遊び、最後にお店で思い出します。どれもLv1のやさしい問題から始まります。</p>' : ''}
+        <ol class="menu">
+          <li><b>買い物メモ</b><span>覚える・Lv${lvOf('memo')}</span></li>
+          ${menu.map(id => `<li><b>${GAMES[id].name}</b><span>${GAMES[id].area}・Lv${lvOf(id)}${rec && rec.g && rec.g[id] ? '・★' + rec.g[id].stars : ''}</span></li>`).join('')}
+          <li><b>お店で思い出す</b><span>記憶</span></li>
+        </ol>
+        ${rec ? `<p class="done">今日はクリアしました（★${rec.stars}/12）。もう一度やっても、ハンコは1日1つです。</p>` : ''}
+        <div class="cta"><button class="btn big" data-v="go">${rec ? 'もう一度やる' : '今日の脳たいそうを始める'}</button></div>
+        <div class="tip"><b>今日のひとこと（${tip[0]}）</b><br>${tip[1]}</div>
+        <nav class="sub3" aria-label="ほかのページ">
+          <button data-v="rec">${ICON.rec}<span>記録${played ? `<small>${played}日分</small>` : ''}</span></button>
+          <button data-v="test">${ICON.test}<span>月1テスト</span></button>
+          <button data-v="prev">${ICON.prev}<span>予防の話</span></button>
+        </nav>
+      </section>
+    </div>
+    <p class="fine">※医療的な判定はしません。脳トレだけで認知症を防げるという確かな証拠は、まだありません。${CLOUD ? '記録は、あなただけが見られる場所に保存しています。' : '記録はこの端末に保存しています。機種変更のときは「記録」から引っ越しできます。'}</p>
   </div>`;
   window.scrollTo(0,0);
   bindPet(home);
@@ -218,8 +233,10 @@ function records(ym){
   const last14 = Array.from({length:14}, (_, i) => addDays(k, i - 13));
   const lvRows = [['memo','買い物メモ']].concat(Object.keys(GAMES).map(id => [id, GAMES[id].name]));
   const best = {}; for (const r of Object.values(D.days)) for (const [id, g] of Object.entries(r.g || {})) best[id] = Math.max(best[id] || 0, +g.score || 0);
+  const empty = !Object.keys(D.days).length;
   app.innerHTML = `<div class="sheet">
     <div class="hd"><span class="no">記録</span><span class="tt">ハンコ帳</span><span class="pt">${Object.keys(D.days).length}日</span></div>
+    ${empty ? `<div class="empty"><p><b>まだ記録がありません。</b><br>今日の脳たいそうを1回やると、ここにハンコが押され、たまごが育ちはじめます。</p><button class="btn" data-v="go">今日の脳たいそうを始める</button></div>` : ''}
     ${petBook()}
     <h2>ハンコ帳</h2>
     <div class="calnav"><button class="opt" data-m="${prevYm}">‹</button><b>${y}年${m}月</b><button class="opt" data-m="${nextYm}">›</button></div>
@@ -241,6 +258,7 @@ function records(ym){
   window.scrollTo(0,0);
   app.querySelectorAll('[data-m]').forEach(b => b.onclick = () => records(b.dataset.m));
   bindBook(() => records(ym));
+  const goB = app.querySelector('[data-v="go"]'); if (goB) goB.onclick = () => day();
   const msg = t => document.getElementById('mvMsg').textContent = t;
   document.getElementById('mvCopy').onclick = async () => {
     const code = 'NOUTAISO1:' + btoa(unescape(encodeURIComponent(JSON.stringify(D))));
@@ -263,7 +281,7 @@ function records(ym){
     (async () => { for (const mk of months) await pushMonth(mk); await pushProf(); })();
     records(); msg(`${n}日分を取りこみました。`);
   };
-  wait('[data-v]').then(home);
+  wait('[data-v="home"]').then(home);
 }
 
 /* ---------- 予防のまじめな話 ---------- */
