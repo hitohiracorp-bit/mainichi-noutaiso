@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>まいにち脳たいそうをスマホに入れる</title>
+<meta name="description" content="1日5分の脳たいそう。無料・登録なし。スマホのホーム画面に置くと、アプリのように毎日すぐ始められます。">
+<meta property="og:title" content="まいにち脳たいそう｜1日5分の脳たいそう">
+<meta property="og:description" content="買い物メモと日替わりの3つのミニゲーム。無料・登録なしで、スマホのホーム画面に置けます。">
+<meta property="og:image" content="https://hitohiracorp-bit.github.io/mainichi-noutaiso/kit/ogp.png">
+<meta property="og:url" content="https://hitohiracorp-bit.github.io/mainichi-noutaiso/install.html">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2b2a27">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#fbf8ef;--desk:#e9e3d3;--line:#d9d1bd;--ink:#2b2a27;--sub:#5f594e;--red:#c8302a;--blue:#2c5d8f;
+  --fs-min:13px;--fs-note:14px;--fs-body:16px;--fs-lead:18px;--fs-h2:20px;--fs-h1:24px;--r-m:12px;--r-l:16px;--bw:2px;--tap:48px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--desk);color:var(--ink);font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","BIZ UDPGothic",sans-serif;font-size:var(--fs-body);line-height:1.7}
+.sheet{max-width:620px;margin:0 auto;background:var(--paper);min-height:100vh;padding:24px 20px 40px}
+.hero{display:flex;gap:16px;align-items:center}
+.hero img{width:72px;height:72px;border-radius:20px;flex:none;box-shadow:0 2px 0 var(--line)}
+h1{font-size:var(--fs-h1);line-height:1.3;margin:0;word-break:keep-all;overflow-wrap:anywhere}
+.hero p{margin:4px 0 0;color:var(--sub);font-size:var(--fs-note)}
+.points{list-style:none;padding:0;margin:18px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.points li{border:var(--bw) solid var(--line);border-radius:var(--r-m);padding:10px 6px;text-align:center;font-weight:700;font-size:var(--fs-note);background:#fff}
+.points b{display:block;font-size:var(--fs-lead);color:var(--red)}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;border:0;border-radius:var(--r-m);background:var(--red);color:#fff;font:inherit;font-weight:700;font-size:var(--fs-lead);text-decoration:none;cursor:pointer}
+.btn:focus-visible,.tab:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+h2{font-size:var(--fs-h2);margin:28px 0 10px;padding-bottom:4px;border-bottom:var(--bw) solid var(--ink)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.tab{min-height:var(--tap);font:inherit;font-weight:700;border:var(--bw) solid var(--ink);border-radius:var(--r-m);background:#fff;color:var(--ink);cursor:pointer}
+.tab[aria-selected="true"]{background:var(--ink);color:#fff}
+ol.steps{margin:0;padding-left:1.5em}
+ol.steps li{margin:0 0 10px}
+ol.steps svg{width:22px;height:22px;vertical-align:-5px;color:var(--blue)}
+.qrbox{display:flex;gap:16px;align-items:center;border:var(--bw) dashed var(--line);border-radius:var(--r-l);padding:14px;background:#fff}
+.qrbox img{width:132px;height:132px;flex:none;image-rendering:pixelated}
+.qrbox p{margin:0;font-size:var(--fs-note)}
+.url{word-break:break-all;color:var(--blue)}
+.fine{font-size:var(--fs-note);color:var(--sub);line-height:1.6}
+.from{margin-top:28px;font-size:var(--fs-min);color:var(--sub);text-align:center}
+@media (min-width:768px){:root{--fs-h1:30px}.hero img{width:96px;height:96px}.sheet{margin:32px auto;min-height:0;border-radius:var(--r-l);padding:32px}}
+</style>
+</head>
+<body>
+<main class="sheet">
+  <div class="hero">
+    <img src="icon-192.png" alt="">
+    <div>
+      <h1>まいにち脳たいそう</h1>
+      <p>買い物メモを覚えて、日替わりの3つのミニゲーム。1日5分で、育つフクロウとハンコ帳つき。</p>
+    </div>
+  </div>
+  <ul class="points">
+    <li><b>無料</b>0円です</li>
+    <li><b>登録なし</b>メールも不要</li>
+    <li><b>1日5分</b>毎日ちがう</li>
+  </ul>
+  <a class="btn" href="./">いますぐ遊ぶ</a>
+
+  <h2>スマホのホーム画面に置く</h2>
+  <p class="fine" style="margin-top:0">置いておくと、アプリのようにアイコンから毎日すぐ始められます。ストアからのダウンロードはいりません。</p>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="t-ios" aria-controls="p-ios">iPhone・iPad</button>
+    <button class="tab" role="tab" id="t-and" aria-controls="p-and">Android</button>
+  </div>
+  <div id="p-ios" role="tabpanel" aria-labelledby="t-ios">
+    <ol class="steps">
+      <li>上の「いますぐ遊ぶ」を押して、<b>Safari</b>でひらく</li>
+      <li>画面の下（iPadは右上）の <b>共有ボタン</b>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="共有ボタンの形"><path d="M8 9H6v11h12V9h-2M12 3v11M8.5 6.5 12 3l3.5 3.5"/></svg>
+        を押す</li>
+      <li>メニューを上に動かして <b>「ホーム画面に追加」</b> を押す</li>
+      <li>右上の <b>「追加」</b> を押す。赤いハンコのアイコンができたら完了です</li>
+    </ol>
+  </div>
+  <div id="p-and" role="tabpanel" aria-labelledby="t-and" hidden>
+    <ol class="steps">
+      <li>上の「いますぐ遊ぶ」を押して、<b>Chrome</b>でひらく</li>
+      <li>ホームにある <b>「スマホのホーム画面に置く」</b> を押す（出ないときは、右上の <b>︙</b> から <b>「ホーム画面に追加」</b> または <b>「アプリをインストール」</b>）</li>
+      <li><b>「インストール」</b> を押す。赤いハンコのアイコンができたら完了です</li>
+    </ol>
+  </div>
+
+  <h2>パソコンで見ている方へ</h2>
+  <div class="qrbox">
+    <img src="kit/qr.png" alt="まいにち脳たいそうのQRコード">
+    <p>スマホのカメラでQRコードを読むと、そのままひらきます。<br><span class="url">hitohiracorp-bit.github.io/mainichi-noutaiso/</span></p>
+  </div>
+
+  <h2>知っておいてほしいこと</h2>
+  <ul class="fine">
+    <li>医療的な判定はしません。脳トレだけで認知症を防げるという確かな証拠は、まだありません。</li>
+    <li>もの忘れが気になるときは、かかりつけ医や、お住まいの地域包括支援センターにご相談ください。</li>
+    <li>記録はお使いの端末の中に保存します。外に送ることはありません。</li>
+  </ul>
+  <p class="from">提供：ひとひら株式会社</p>
+</main>
+<script>
+(function(){
+  var tabs = [document.getElementById('t-ios'), document.getElementById('t-and')];
+  function sel(i){ tabs.forEach(function(t, j){ t.setAttribute('aria-selected', i === j); t.tabIndex = i === j ? 0 : -1;
+    document.getElementById(t.getAttribute('aria-controls')).hidden = i !== j; }); }
+  tabs.forEach(function(t, i){ t.onclick = function(){ sel(i); }; });
+  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  sel(/Android/.test(navigator.userAgent) ? 1 : ios ? 0 : 0);
+})();
+</script>
+</body>
+</html>

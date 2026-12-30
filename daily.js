@@ -111,10 +111,36 @@ const ic = d => `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" str
 const ICON = {
   rec:  ic('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="12" cy="15.5" r="2.5"/>'),
   test: ic('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM8.5 12l2 2 4-4M8.5 17.5h7"/>'),
-  prev: ic('<path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z"/><path d="M12 6v13.5"/>')
+  prev: ic('<path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z"/><path d="M12 6v13.5"/>'),
+  inst: ic('<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M12 7v7M9 11l3 3 3-3M10.5 18.5h3"/>'),
+  share: ic('<path d="M8 9H6v11h12V9h-2M12 3v11M8.5 6.5 12 3l3.5 3.5"/>')
 };
 
 /* ---------- ホーム ---------- */
+/* ---------- ホーム画面に置く（公開版だけ。アプリ版・Claude上・置いたあとは出さない） ---------- */
+let instEvt = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); instEvt = e; if (app.querySelector('.home')) home(); });
+addEventListener('appinstalled', () => { instEvt = null; if (app.querySelector('.home')) home(); });
+const STANDALONE = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const IOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const canInstall = () => !INAPP() && !CLOUD && !/claude/.test(location.hostname) && !STANDALONE() && !!(instEvt || IOS());
+async function install(){
+  if (instEvt) {
+    const e = instEvt; instEvt = null;
+    try { e.prompt(); await e.userChoice; } catch(_) {}
+    return home();
+  }
+  const ov = overlay(`<h2 class="ist">ホーム画面に置く（iPhone）</h2>
+    <ol class="isteps">
+      <li>画面の下（iPadは右上）の <b>共有ボタン</b>${ICON.share}を押す</li>
+      <li>メニューを上に動かして <b>「ホーム画面に追加」</b> を押す</li>
+      <li>右上の <b>「追加」</b> を押す</li>
+    </ol>
+    <p class="fine">ホーム画面のハンコのアイコンから、次の日もすぐ始められます。共有ボタンが見つからないときは、Safariでこのページを開いてください。</p>
+    <button class="btn">わかった</button>`);
+  ov.querySelector('.btn').onclick = () => { ov.remove(); home(); };
+}
+
 function home(){
   onCloud = () => { if (app.querySelector('.home')) home(); };
   const k = today(), rec = D.days[k], st = streak(), menu = menuOf(k), tip = tipOf(k);
@@ -147,13 +173,16 @@ function home(){
           <button data-v="test">${ICON.test}<span>月1テスト</span></button>
           <button data-v="prev">${ICON.prev}<span>予防の話</span></button>
         </nav>
+        ${canInstall() ? `<button class="btn ghost inst" data-v="inst">${ICON.inst}スマホのホーム画面に置く</button>` : ''}
       </section>
     </div>
+    ${INAPP() ? '<button class="btn ghost" id="shopB">広告を消す</button>' : ''}
     <p class="fine">※医療的な判定はしません。脳トレだけで認知症を防げるという確かな証拠は、まだありません。${CLOUD ? '記録は、あなただけが見られる場所に保存しています。' : '記録はこの端末に保存しています。機種変更のときは「記録」から引っ越しできます。'}</p>
   </div>`;
   window.scrollTo(0,0);
   bindPet(home);
-  wait('[data-v]').then(v => ({go: day, rec: () => records(), test: testTitle, prev: prevention})[v]());
+  const shopB = app.querySelector('#shopB'); if (shopB) shopB.onclick = adShop;
+  wait('[data-v]').then(v => ({go: day, rec: () => records(), test: testTitle, prev: prevention, inst: install})[v]());
   checkGrow().then(c => { if (c && app.querySelector('.home')) home(); });
 }
 
@@ -219,7 +248,7 @@ function dayResult(stars, res, first, xp0){
   window.scrollTo(0,0);
   setTimeout(() => { const f = document.getElementById('xpf'); if (f) f.style.width = f.dataset.to + '%'; }, 300);
   setTimeout(() => { if (app.querySelector('.xpres')) checkGrow(); }, 1500);
-  wait('[data-v]').then(home);
+  wait('[data-v]').then(async () => { await adBreak(); home(); });
 }
 
 /* ---------- 記録 ---------- */

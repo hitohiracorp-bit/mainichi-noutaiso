@@ -7,6 +7,12 @@ const lsGet = k => { try { return localStorage.getItem(k); } catch(e) { return n
 const lsSet = (k,v) => { try { localStorage.setItem(k,v); } catch(e) {} };
 const yen = n => n.toLocaleString('ja-JP') + '円';
 
+/* アプリ版の広告と買い切り。ウェブには window.APP_STORE が無いので、どれも何もしない。
+   このアプリの広告は「1日ぶんを終えてホームへ戻るとき」だけ。問題の途中では出さない。 */
+const INAPP = () => !!window.APP_STORE;
+const adBreak = () => window.APP_STORE ? window.APP_STORE.next() : Promise.resolve(false);
+const adShop = () => { if (window.APP_STORE) window.APP_STORE.open(); };
+
 /* ---------- データ ---------- */
 const WORDS = ['えんぴつ','かさ','みかん','ふうせん','はさみ','きゅうり','ほうき','めがね','たいこ','ぼうし','やかん','ふでばこ','くつした','とけい','かがみ','ちくわ','はぶらし','うちわ','せっけん','ふとん'];
 const VEG = ['にんじん','だいこん','ごぼう','ピーマン','なす','キャベツ','はくさい','れんこん','ほうれんそう','ブロッコリー','かぼちゃ','たまねぎ','オクラ','ねぎ'];
