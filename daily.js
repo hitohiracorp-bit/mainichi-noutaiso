@@ -177,7 +177,7 @@ function home(){
       </section>
     </div>
     ${INAPP() ? '<button class="btn ghost" id="shopB">広告を消す</button>' : ''}
-    <p class="fine">※医療的な判定はしません。脳トレだけで認知症を防げるという確かな証拠は、まだありません。${CLOUD ? '記録は、あなただけが見られる場所に保存しています。' : '記録はこの端末に保存しています。機種変更のときは「記録」から引っ越しできます。'}</p>
+    <p class="fine">※医療的な判定はしません。脳トレだけで認知症を防げるという確かな証拠は、まだありません。${CLOUD ? '記録は、あなただけが見られる場所に保存しています。' : '記録はこの端末に保存しています。機種変更のときは「記録」から引っ越しできます。'}${TRACK() ? '使われ方を知るため、閲覧・使った時間・点数を、人がわからない形でGoogleアナリティクスに送っています。' : ''}</p>
   </div>`;
   window.scrollTo(0,0);
   bindPet(home);
@@ -190,7 +190,8 @@ function home(){
 async function day(){
   onCloud = null;
   const k = today(), menu = menuOf(k), res = {};
-  const xp0 = xpTotal();
+  const xp0 = xpTotal(), t0 = Date.now();
+  track('day_start', {menu: menu.join('-')});
   const memoLv = lvOf('memo');
   const list = await memoShow(memoLv);
   for (let i = 0; i < menu.length; i++) {
@@ -202,6 +203,7 @@ async function day(){
     const r = await g.fn(lv);
     const nlv = Math.max(1, Math.min(10, lv + (r.up ? 1 : r.down ? -1 : 0)));
     res[id] = {score: r.score, stars: r.stars, lv};
+    track('game_end', {game: id, level: lv, score: r.score, stars: r.stars});
     D.lv[id] = nlv;
     app.innerHTML = `<div class="sheet"><div class="hd"><span class="no">${i + 1}/3</span><span class="tt">${g.name}</span><span class="pt">Lv${lv}</span></div>
       <div class="gres"><div class="big">${r.score}<small>点</small></div><div class="stars">${'★'.repeat(r.stars)}${'☆'.repeat(3 - r.stars)}</div>
@@ -211,6 +213,7 @@ async function day(){
   }
   const m = await memoRecall(memoLv, list);
   res.memo = {score: m.score, stars: m.stars, lv: memoLv};
+  track('game_end', {game: 'memo', level: memoLv, score: m.score, stars: m.stars});
   D.lv.memo = Math.max(1, Math.min(10, memoLv + (m.up ? 1 : m.down ? -1 : 0)));
   D.upd = Date.now();
   const stars = Object.values(res).reduce((a, r) => a + r.stars, 0);
@@ -218,6 +221,7 @@ async function day(){
   const prev = D.days[k];
   if (first || stars > (+prev.stars || 0)) D.days[k] = {stars, g: res};
   saveLocal();
+  track('day_complete', {stars, first_today: first ? 1 : 0, duration_sec: Math.round((Date.now() - t0) / 1000), streak: streak(), level_avg: Math.round(Object.values(res).reduce((a, r) => a + r.lv, 0) / Object.keys(res).length * 10) / 10});
   pushMonth(k.slice(0, 7)).then(pushProf);
   dayResult(stars, res, first, xp0);
 }
@@ -343,5 +347,5 @@ function prevention(){
   wait('[data-v]').then(v => v === 'kensa' ? learn(prevention) : home());
 }
 
-home();
+if (needSurvey()) survey(home); else home();
 cloudInit();

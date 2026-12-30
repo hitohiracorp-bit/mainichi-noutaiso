@@ -97,11 +97,18 @@ ol.steps svg{width:22px;height:22px;vertical-align:-5px;color:var(--blue)}
   <ul class="fine">
     <li>医療的な判定はしません。脳トレだけで認知症を防げるという確かな証拠は、まだありません。</li>
     <li>もの忘れが気になるときは、かかりつけ医や、お住まいの地域包括支援センターにご相談ください。</li>
-    <li>記録はお使いの端末の中に保存します。外に送ることはありません。</li>
+    <li>遊んだ記録はお使いの端末の中に保存します。使われ方を知るため、閲覧・使った時間・点数・はじめのアンケートの答えを、人がわからない形でGoogleアナリティクスに送っています。名前やメールは聞きません。</li>
   </ul>
   <p class="from">提供：ひとひら株式会社</p>
 </main>
 <script>
+/* 計測（GA4）。app の stats.js と同じ測定IDを入れる。空なら送らない */
+var GA_ID = 'G-1C693XSZGG';
+if (GA_ID && /github\.io$/.test(location.hostname)) {
+  window.dataLayer = window.dataLayer || []; window.gtag = function(){ dataLayer.push(arguments); };
+  gtag('js', new Date()); gtag('config', GA_ID);
+  var gs = document.createElement('script'); gs.async = true; gs.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID; document.head.appendChild(gs);
+}
 (function(){
   var tabs = [document.getElementById('t-ios'), document.getElementById('t-and')];
   function sel(i){ tabs.forEach(function(t, j){ t.setAttribute('aria-selected', i === j); t.tabIndex = i === j ? 0 : -1;

@@ -275,3 +275,14 @@ h2 small{font-size:var(--fs-note);color:var(--sub);font-weight:700;margin-left:8
 .isteps{text-align:left;margin:0 0 10px;padding-left:1.4em;font-size:var(--fs-body);line-height:1.7}
 .isteps li{margin:0 0 6px}
 .isteps svg{width:22px;height:22px;vertical-align:-5px;margin:0 2px;color:var(--blue)}
+
+/* ===== 2026-12-30 はじめのアンケート ===== */
+.sv .lead{margin:0 0 12px}
+.svg{border:0;margin:0 0 16px;padding:0}
+.svg legend{font-weight:700;font-size:var(--fs-lead);margin:0 0 8px;padding:0}
+.svc{display:flex;flex-wrap:wrap;gap:8px}
+.svb{font:inherit;font-weight:700;font-size:var(--fs-body);min-height:var(--tap);padding:0 16px;border:var(--bw) solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);cursor:pointer}
+.svb[aria-pressed="true"]{background:var(--ink);color:#fff}
+.svb:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.sv .btn[disabled]{opacity:.45;cursor:default}
+.sv .btn.ghost{margin-top:8px}
