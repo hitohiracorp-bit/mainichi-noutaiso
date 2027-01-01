@@ -71,7 +71,7 @@ async function gTouch(lv){
   gframe(g, lv, `<p class="hint gh"></p><div class="tgrid"></div>`);
   await playFor(60000, async isOver => {
     const seq = touchSeq(lv); const cols = seq.length <= 9 ? 3 : seq.length <= 16 ? 4 : 5;
-    const grid = app.querySelector('.tgrid'); grid.style.gridTemplateColumns = `repeat(${cols},1fr)`;
+    const grid = app.querySelector('.tgrid'); grid.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`;
     grid.innerHTML = shuffle(seq).map(v => `<button class="opt tt" data-v="${v}">${v}</button>`).join('');
     let k = 0; const hint = app.querySelector('.gh');
     const show = () => hint.textContent = `つぎは「${seq[k]}」` + (lv >= 6 ? '（数字→ひらがな→数字…）' : '');
@@ -94,14 +94,14 @@ async function gIro(lv){
   let sc = 0, ng = 0;
   gframe(g, lv, `<p class="rule"></p><div class="iro"></div><div class="opts c4">${COLS.map(([n,c],i) => `<button class="opt" data-i="${i}" style="font-size:15px">${n}</button>`).join('')}</div>`);
   await playFor(45000, async isOver => {
-    const ink = R(4); let word;
-    if (lv <= 1) word = null; // ●だけ
+    const ink = R(4); let word; // 必ず文字を出す（Lv1を●にしていたら「文字が〇に化ける」と報告があった）
+    if (lv <= 1) word = R(4) ? ink : R(4); // だいたい色と言葉が同じ
     else if (lv === 2) word = R(2) ? ink : R(4);
     else word = R(4) === 0 ? ink : (ink + 1 + R(3)) % 4;
-    const ask = lv >= 5 && word !== null && R(3) === 0 ? 'word' : 'ink';
+    const ask = lv >= 5 && R(3) === 0 ? 'word' : 'ink';
     app.querySelector('.rule').innerHTML = ask === 'ink' ? '<b>文字の色</b>を押す' : '<b style="color:var(--red)">書いてある言葉</b>を押す';
     const el = app.querySelector('.iro');
-    el.style.color = COLS[ink][1]; el.textContent = word === null ? '●' : COLS[word][0];
+    el.style.color = COLS[ink][1]; el.textContent = COLS[word][0];
     const b = await tapOne('#gb .opt', isOver); if (!b) return false;
     const ok = +b.dataset.i === (ask === 'ink' ? ink : word);
     ok ? sc++ : ng++; setScore(sc); flash(el, ok);
@@ -122,7 +122,7 @@ async function gCard(lv){
   await playFor(75000, async isOver => {
     const deck = shuffle(shuffle(FACES).slice(0, pairs).flatMap(f => [f, f]));
     const cols = {6:3, 8:4, 10:5, 12:4, 16:4, 20:5, 24:6}[deck.length] || 4;
-    const box = app.querySelector('.cards'); box.style.gridTemplateColumns = `repeat(${cols},1fr)`;
+    const box = app.querySelector('.cards'); box.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`;
     box.innerHTML = deck.map((f,i) => `<button class="card2" data-i="${i}"><span>${f}</span></button>`).join('');
     // Lv7以上は最初に1.5秒だけ全部見せない（Lv6以下は見せる）
     if (lv <= 6) { box.querySelectorAll('.card2').forEach(c => c.classList.add('open')); await sleep(lv <= 2 ? 2000 : 1500); box.querySelectorAll('.card2').forEach(c => c.classList.remove('open')); }
