@@ -321,7 +321,7 @@ function records(ym){
 function prevention(){
   app.innerHTML = `<div class="sheet learn">
     <div class="hd"><span class="no">解説</span><span class="tt">認知症予防の、まじめな話</span></div>
-    ${sensei('ここは、くそ判定なしの<b>まじめな話</b>です。')}
+    ${sensei('ここは、辛口判定なしの<b>まじめな話</b>です。')}
     <h2>変えられる危険因子は14こ</h2>
     <p>医学誌ランセットの委員会は2024年、認知症の<b>約45%</b>は、生活の中で変えられる14の危険因子に関係すると推定しました。言いかえると、半分近くは「先のばしできるかもしれない」ということです。</p>
     <div class="card"><div class="k">若いころ</div><p>教育（学ぶ機会）</p></div>
