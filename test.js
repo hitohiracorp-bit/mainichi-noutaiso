@@ -2,7 +2,7 @@
 function testTitle(){
   const best = lsGet('ninchi_best');
   app.innerHTML = `<div class="sheet">
-    <div style="margin-top:10px"><span class="stamp">くそ判定つき</span></div>
+    <div style="margin-top:10px"><span class="stamp">辛口判定つき</span></div>
     <h1>たぶん<br>大丈夫テスト</h1>
     <p class="sub">本気の脳トレ 7問・30点満点</p>
     ${sensei('検査官のミミズクです。<br>これは認知症の検査の<b>マネをした本気の脳トレ</b>です。診断ではありません。でも手は抜きません。')}
@@ -316,7 +316,7 @@ function learn(back){
   const keep = S ? {...S} : null;
   app.innerHTML = `<div class="sheet learn">
     <div class="hd"><span class="no">解説</span><span class="tt">本物の検査は何を見ている？</span></div>
-    ${sensei('ここからは、くそ判定なしの<b>まじめな話</b>です。')}
+    ${sensei('ここからは、辛口判定なしの<b>まじめな話</b>です。')}
     <h2>このゲームと本物の検査の対応</h2>
     <div class="card"><div class="k">1 いまはいつ？ → 見当識</div><p>今がいつか、ここがどこかを正しくつかめているか。本物の検査でも日付や場所をたずねます。</p></div>
     <div class="card"><div class="k">2・7 3つのことば → 記憶</div><p>覚える力と、<b>しばらく別のことをしてから思い出す力</b>。アルツハイマー型認知症では、早い段階から「あとで思い出す」が苦手になりやすいと言われます。宅配便は、そのための「別のこと」でした。</p></div>
